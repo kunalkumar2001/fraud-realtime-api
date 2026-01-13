@@ -21,7 +21,7 @@ def get_latest():
         SELECT *
         FROM fraud_monitor_logs
         ORDER BY event_time DESC
-        LIMIT 200
+        LIMIT 500
     """)
 
     cols = [desc[0] for desc in cur.description]
