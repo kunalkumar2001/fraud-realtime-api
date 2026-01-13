@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 import psycopg2
 import json
 
@@ -13,21 +13,23 @@ DB_CONFIG = {
 }
 
 @app.get("/latest")
-def get_latest():
+def get_latest(
+    offset: int = Query(0, ge=0),
+    limit: int = Query(5000, le=10000)
+):
     conn = psycopg2.connect(**DB_CONFIG)
     cur = conn.cursor()
 
     cur.execute("""
         SELECT *
         FROM fraud_monitor_logs
-        ORDER BY event_time DESC
-        LIMIT 500
-    """)
+        ORDER BY event_time ASC
+        LIMIT %s OFFSET %s
+    """, (limit, offset))
 
     cols = [desc[0] for desc in cur.description]
-    rows = [dict(zip(cols, row)) for row in cur.fetchall()]
+    data = [dict(zip(cols, row)) for row in cur.fetchall()]
 
     cur.close()
     conn.close()
-
-    return rows
+    return data
